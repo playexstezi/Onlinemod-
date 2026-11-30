@@ -1,12 +1,18 @@
 {
- "modid.umbra":"UMBRA: Зов предков",
- "heritage.umbra.none":"Отказаться от наследия",
- "heritage.umbra.absorption":"Поглощение",
- "heritage.umbra.movement":"Перемещение",
- "heritage.umbra.creation":"Созидание",
- "heritage.umbra.distortion":"Искажение",
- "heritage.umbra.null":"Нуль",
- "screen.umbra.heritage.title":"Выбери своё наследие",
- "screen.umbra.heritage.subtitle":"Этот выбор определит путь твоей Тени",
- "screen.umbra.heritage.decline":"Я не желаю пробуждать наследие"
+  "modid.umbra": "UMBRA: Зов предков",
+  "heritage.umbra.none": "Отказаться от наследия",
+  "heritage.umbra.absorption": "Поглощение",
+  "heritage.umbra.movement": "Перемещение",
+  "heritage.umbra.creation": "Созидание",
+  "heritage.umbra.distortion": "Искажение",
+  "heritage.umbra.null": "Нуль",
+  "screen.umbra.heritage.title": "Выбери своё наследие",
+  "screen.umbra.heritage.subtitle": "Этот выбор определит путь твоей Тени",
+  "screen.umbra.heritage.decline": "Я не желаю пробуждать наследие",
+  "screen.umbra.heritage.later": "Решить позже",
+  "screen.umbra.heritage.hint": "Наведи курсор на наследие, чтобы узнать о нём",
+  "screen.umbra.heritage.description.absorption": "Поглощай теневую энергию и обращай её в силу и восстановление.",
+  "screen.umbra.heritage.description.movement": "Искажай расстояние, совершай рывки и проходи сквозь пространство.",
+  "screen.umbra.heritage.description.creation": "Создавай теневые конструкции и призывай самостоятельных двойников.",
+  "screen.umbra.heritage.description.distortion": "Искажай восприятие, создавай обманчивые образы и управляй тенями."
 }
