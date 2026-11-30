@@ -1,1 +1,12 @@
-{"modid.umbra":"UMBRA: Зов предков","heritage.umbra.none":"Без наследия","heritage.umbra.absorption":"Поглощение","heritage.umbra.movement":"Перемещение","heritage.umbra.creation":"Созидание","heritage.umbra.distortion":"Искажение","heritage.umbra.null":"Нуль"}
+{
+ "modid.umbra":"UMBRA: Зов предков",
+ "heritage.umbra.none":"Отказаться от наследия",
+ "heritage.umbra.absorption":"Поглощение",
+ "heritage.umbra.movement":"Перемещение",
+ "heritage.umbra.creation":"Созидание",
+ "heritage.umbra.distortion":"Искажение",
+ "heritage.umbra.null":"Нуль",
+ "screen.umbra.heritage.title":"Выбери своё наследие",
+ "screen.umbra.heritage.subtitle":"Этот выбор определит путь твоей Тени",
+ "screen.umbra.heritage.decline":"Я не желаю пробуждать наследие"
+}

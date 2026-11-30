@@ -1,0 +1,19 @@
+package ru.playexstezi.umbra.network;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+import ru.playexstezi.umbra.Umbra;
+import ru.playexstezi.umbra.network.packet.ChooseHeritageC2S;
+import ru.playexstezi.umbra.network.packet.OpenHeritageScreenS2C;
+public final class UmbraNetwork {
+ private static final String PROTOCOL="1";
+ public static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(Umbra.MOD_ID,"main"),()->PROTOCOL,PROTOCOL::equals,PROTOCOL::equals);
+ private static boolean registered=false;
+ private UmbraNetwork(){}
+ public static synchronized void register(){
+  if(registered)return;
+  CHANNEL.registerMessage(0,OpenHeritageScreenS2C.class,OpenHeritageScreenS2C::encode,OpenHeritageScreenS2C::decode,OpenHeritageScreenS2C::handle);
+  CHANNEL.registerMessage(1,ChooseHeritageC2S.class,ChooseHeritageC2S::encode,ChooseHeritageC2S::decode,ChooseHeritageC2S::handle);
+  registered=true;
+ }
+}

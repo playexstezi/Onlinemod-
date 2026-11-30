@@ -1,1 +1,12 @@
-{"modid.umbra":"UMBRA: Call of Ancestors","heritage.umbra.none":"No Heritage","heritage.umbra.absorption":"Absorption","heritage.umbra.movement":"Movement","heritage.umbra.creation":"Creation","heritage.umbra.distortion":"Distortion","heritage.umbra.null":"Null"}
+{
+ "modid.umbra":"UMBRA: Call of Ancestors",
+ "heritage.umbra.none":"Decline heritage",
+ "heritage.umbra.absorption":"Absorption",
+ "heritage.umbra.movement":"Movement",
+ "heritage.umbra.creation":"Creation",
+ "heritage.umbra.distortion":"Distortion",
+ "heritage.umbra.null":"Null",
+ "screen.umbra.heritage.title":"Choose your heritage",
+ "screen.umbra.heritage.subtitle":"This choice will shape the path of your Shadow",
+ "screen.umbra.heritage.decline":"I do not wish to awaken a heritage"
+}
