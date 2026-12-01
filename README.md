@@ -2,13 +2,16 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
-## Milestone 0.2.0 — heritage choice
+## Milestone 0.3.0 — first awakening foundation
 
-Added source for a first-join heritage selection screen, four selectable public lineages (Absorption, Movement, Creation, Distortion), and a clear opt-out choice. The hidden Null lineage cannot be selected from this menu.
+Added the first server-side awakening event for players who actively chose a heritage:
+- The awakening begins after a randomized in-game delay of 2–8 minutes after choosing.
+- Players who decline the heritage never enter this system.
+- The event is saved in player capability data and happens only once.
+- A brief darkness/slowdown effect, soul particles, an eerie sound, and heritage-specific first voice lines mark the event.
+- The awakening stage and initial shadow energy are stored server-side.
 
-The server validates and stores the selection in the player's persistent capability. The choice is copied when the player entity is cloned. A network channel carries the screen-open and choice messages.
-
-The UI and networking still require a successful Forge build and in-game client/dedicated-server testing before being called verified.
+This is the narrative/mechanical first-awakening foundation. Actual visible body transformation, animated shadow coverage, voice audio, and later stages are not implemented yet. Build and in-game multiplayer testing are still required.
 
 ## Design rules
 - Heritage is opt-in; a player who declines remains a normal player.
@@ -17,15 +20,13 @@ The UI and networking still require a successful Forge build and in-game client/
 - Compatibility and multiplayer correctness take priority over shortcuts.
 
 ## Build
-Requires JDK 17 and Gradle 8.x. Run gradle build; the jar is generated in build/libs.
+Requires JDK 17 and Gradle 8.8. Run gradle build; the jar is generated in build/libs.
 
 ## Next milestones
-1. Test the selection flow on client and dedicated server; fix build/runtime issues.
-2. Add controlled server-to-client progression synchronization.
-3. Implement uncontrolled awakening and gradual body corruption.
-4. Add the Shadow voice and relationship system.
-5. Add heritage-specific skill trees and shared shadow-clone combat techniques.
-6. Implement transformations, living armor, between-space recovery, and the Shadow Realm.
-7. Add story content and broad modpack compatibility tests.
+1. Test the first-awakening flow on client and dedicated server.
+2. Add synchronized visual corruption stages and the Shadow voice system.
+3. Add heritage-specific skill trees and shared shadow-clone combat techniques.
+4. Implement transformations, living armor, between-space recovery, and the Shadow Realm.
+5. Add story content and broad modpack compatibility tests.
 
 Features are not marked complete until they build and are tested in-game.

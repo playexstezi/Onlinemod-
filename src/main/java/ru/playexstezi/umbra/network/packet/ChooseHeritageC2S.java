@@ -8,18 +8,18 @@ import java.util.function.Supplier;
 public class ChooseHeritageC2S {
  private final Heritage heritage;
  public ChooseHeritageC2S(Heritage h){heritage=h==null?Heritage.NONE:h;}
- public static void encode(ChooseHeritageC2S msg,FriendlyByteBuf buf){buf.writeUtf(msg.heritage.serializedName());}
- public static ChooseHeritageC2S decode(FriendlyByteBuf buf){return new ChooseHeritageC2S(Heritage.fromId(buf.readUtf(32)));}
- public static void handle(ChooseHeritageC2S msg,Supplier<NetworkEvent.Context> ctx){
-  NetworkEvent.Context network=ctx.get();
-  network.enqueueWork(()->{
-   ServerPlayer player=network.getSender(); if(player==null)return;
-   player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
-    if(data.hasChosenHeritage())return;
-    Heritage selected=msg.heritage==Heritage.NULL?Heritage.NONE:msg.heritage;
-    data.setHeritage(selected); data.setHeritageChosen(true);
+ public static void encode(ChooseHeritageC2S m,FriendlyByteBuf b){b.writeUtf(m.heritage.serializedName());}
+ public static ChooseHeritageC2S decode(FriendlyByteBuf b){return new ChooseHeritageC2S(Heritage.fromId(b.readUtf(32)));}
+ public static void handle(ChooseHeritageC2S m,Supplier<NetworkEvent.Context> c){
+  NetworkEvent.Context n=c.get(); n.enqueueWork(()->{
+   ServerPlayer p=n.getSender(); if(p==null)return;
+   p.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(d->{
+    if(d.hasChosenHeritage())return;
+    Heritage selected=m.heritage==Heritage.NULL?Heritage.NONE:m.heritage;
+    d.setHeritage(selected); d.setHeritageChosen(true);
+    if(selected!=Heritage.NONE){d.setAwakeningTimer(0);d.setAwakeningDelay(2400+p.getRandom().nextInt(7200));}
+    else d.setAwakeningDelay(0);
    });
-  });
-  network.setPacketHandled(true);
+  }); n.setPacketHandled(true);
  }
 }

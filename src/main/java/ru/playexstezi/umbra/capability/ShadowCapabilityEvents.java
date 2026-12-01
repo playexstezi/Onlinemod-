@@ -1,14 +1,24 @@
 package ru.playexstezi.umbra.capability;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import ru.playexstezi.umbra.Umbra;
+import ru.playexstezi.umbra.heritage.Heritage;
 import ru.playexstezi.umbra.network.UmbraNetwork;
 import ru.playexstezi.umbra.network.packet.OpenHeritageScreenS2C;
 @Mod.EventBusSubscriber(modid=Umbra.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD)
@@ -28,11 +38,30 @@ public final class ShadowCapabilityEvents {
    e.getOriginal().invalidateCaps();
   }
   @SubscribeEvent public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent e){
-   if(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer player){
-    player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
-     if(!data.hasChosenHeritage())UmbraNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenHeritageScreenS2C());
-    });
-   }
+   if(e.getEntity() instanceof ServerPlayer player) player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
+    if(!data.hasChosenHeritage())UmbraNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenHeritageScreenS2C());
+   });
+  }
+  @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent e){
+   if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer player))return;
+   player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
+    if(!data.hasChosenHeritage() || data.getHeritage()==Heritage.NONE || data.hasAwakened())return;
+    int timer=data.getAwakeningTimer()+1; data.setAwakeningTimer(timer);
+    if(data.getAwakeningDelay()>0 && timer>=data.getAwakeningDelay())awaken(player,data);
+   });
+  }
+  private static void awaken(ServerPlayer player,ShadowData data){
+   data.setAwakened(true); data.setAwakeningStage(1); data.setEnergy(20F);
+   ServerLevel level=player.serverLevel();
+   level.sendParticles(ParticleTypes.SOUL,player.getX(),player.getY()+1.0D,player.getZ(),36,0.55D,0.8D,0.55D,0.025D);
+   level.sendParticles(ParticleTypes.LARGE_SMOKE,player.getX(),player.getY()+1.0D,player.getZ(),22,0.45D,0.65D,0.45D,0.015D);
+   level.playSound(null,player.blockPosition(),SoundEvents.ENDERMAN_STARE,SoundSource.PLAYERS,0.85F,0.65F);
+   player.addEffect(new MobEffectInstance(MobEffects.DARKNESS,50,0,false,false,true));
+   player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,50,1,false,false,false));
+   player.sendSystemMessage(Component.translatable("message.umbra.awakening.title"));
+   player.sendSystemMessage(Component.translatable("message.umbra.awakening.voice."+data.getHeritage().serializedName()));
+   player.sendSystemMessage(Component.translatable("message.umbra.awakening.after"));
+   Umbra.LOGGER.info("Player {} experienced their first UMBRA awakening ({})",player.getGameProfile().getName(),data.getHeritage().serializedName());
   }
  }
 }
