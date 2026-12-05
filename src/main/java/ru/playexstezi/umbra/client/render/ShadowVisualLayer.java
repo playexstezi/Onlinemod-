@@ -4,42 +4,53 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import ru.playexstezi.umbra.Umbra;
-import ru.playexstezi.umbra.capability.ShadowData;
 import ru.playexstezi.umbra.capability.ShadowDataProvider;
 import ru.playexstezi.umbra.heritage.Heritage;
 
 public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation MARKS = new ResourceLocation(Umbra.MOD_ID, "textures/entity/shadow_marks.png");
+    private static final ResourceLocation COVERAGE = new ResourceLocation(Umbra.MOD_ID, "textures/entity/shadow_coverage.png");
 
-    public ShadowVisualLayer(PlayerRenderer renderer) {
-        super(renderer);
-    }
+    public ShadowVisualLayer(PlayerRenderer renderer) { super(renderer); }
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight,
                        AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
         player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data -> {
-            if (!data.hasAwakened() || data.getAwakeningStage() < 1) return;
-
+            int stage = data.getAwakeningStage();
+            if (!data.hasAwakened() || stage < 1) return;
             float[] tint = tintFor(data.getHeritage());
-            var consumer = buffers.getBuffer(RenderType.entityTranslucent(MARKS));
             PlayerModel<AbstractClientPlayer> model = getParentModel();
+            var marks = buffers.getBuffer(RenderType.entityTranslucent(MARKS));
 
-            // Stage one: glowing eyes and the first shadow marks appearing on the hands.
-            model.head.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                    tint[0], tint[1], tint[2], 1.0F);
-            model.leftArm.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                    tint[0], tint[1], tint[2], 1.0F);
-            model.rightArm.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                    tint[0], tint[1], tint[2], 1.0F);
+            // Stage 1: glowing eyes and the first cracks around the hands.
+            model.head.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+            model.leftArm.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+            model.rightArm.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+
+            if (stage >= 2) {
+                var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
+                model.leftArm.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+                model.rightArm.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+            }
+            if (stage >= 3) {
+                var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
+                model.body.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+            }
+            if (stage >= 4) {
+                var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
+                model.head.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+                model.leftLeg.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+                model.rightLeg.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+                model.head.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+            }
         });
     }
 

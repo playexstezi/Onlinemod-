@@ -2,29 +2,27 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
-## Milestone 0.4.0 — synchronized shadow state foundation
+## Milestone 0.6.0 — gradual shadow coverage
 
-- Shadow heritage, awakening state, stage, energy, and trust are synchronized from server to client.
-- The joining player receives their own current state.
-- Players tracking another player receive that player's state, supporting future shared rendering of transformations.
-- Heritage selection immediately synchronizes the selected state.
-- The first awakening synchronizes its resulting stage and energy.
-- The server remains authoritative; clients only mirror the received state.
+- Fixed player renderer registration for both default and slim player models using the Forge 1.20.1 AddLayers API.
+- Added a four-stage visual progression after the first awakening.
+- Stage 1 shows heritage-tinted eyes and fine marks on the hands.
+- Stage 2 adds translucent shadow coverage to both arms.
+- Stage 3 extends the coverage to the torso.
+- Stage 4 extends it to the head and legs, completing the first full-body shadow appearance.
+- Stage progression is stored in player capability data and synchronized to tracking players.
+- Each later stage currently advances after five in-game minutes. This is a temporary progression foundation; training-based unlock conditions and transformation control are planned separately.
+- Added a separate translucent coverage texture; no external rendering library was introduced.
 
-This milestone adds the data path required for multiplayer visuals. It does not yet render shadow eyes, hands, body coverage, or animations. Those are separate upcoming tasks. Build and in-game multiplayer testing are still required.
+This is not yet the freely controlled full Shadow form. Custom animated transformation, heritage-specific full models, and living armor remain unimplemented. Visual appearance must still be checked in-game with both classic and slim skins and on a dedicated server.
 
-## Milestone 0.5.0 — first visible shadow manifestation
+## Multiplayer and data foundation
 
-- Added a client-side player render layer without replacing the vanilla player model or skin.
-- The first awakening now displays heritage-tinted glowing eyes and subtle shadow marks on both hands.
-- The layer reads the synchronized player capability, so the same visual state can be rendered for other players in multiplayer.
-- No third-party rendering library or additional runtime dependency was introduced.
+The server owns heritage, awakening state, stage, energy, trust, and progression timers. Clients receive a mirror of that state on login and when they begin tracking another player.
 
-This is the first visual stage only. Full arm coverage, body corruption stages, transformation animations, and custom shadow models are not implemented yet. In-game visual verification, including slim skins and dedicated-server multiplayer, is still required.
+## First awakening
 
-## Previous milestone — first awakening foundation
-
-Players who actively choose a heritage experience a randomized first-awakening event after 2–8 in-game minutes. Players who decline remain outside the system. The event is saved in player capability data and happens only once, with soul particles, an eerie sound, brief effects, and heritage-specific first voice lines.
+Players who actively choose a heritage experience a randomized first-awakening event after 2–8 in-game minutes. Players who decline remain outside the system. The event is saved and happens only once, with soul particles, an eerie sound, brief effects, and heritage-specific first voice lines.
 
 ## Design rules
 
@@ -37,10 +35,3 @@ Players who actively choose a heritage experience a randomized first-awakening e
 ## Build
 
 Requires JDK 17 and Gradle 8.8. Run `gradle build`; the jar is generated in `build/libs`.
-
-## Next milestones
-
-1. Add the first actual shadow visuals: eyes and hands, then gradual body coverage.
-2. Add heritage-specific skill trees and shared shadow-clone combat techniques.
-3. Implement transformations, living armor, between-space recovery, and the Shadow Realm.
-4. Add story content and broad modpack compatibility tests.

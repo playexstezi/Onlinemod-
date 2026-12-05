@@ -29,6 +29,7 @@ public final class ShadowCapabilityEvents {
  @Mod.EventBusSubscriber(modid=Umbra.MOD_ID)
  public static final class ForgeEvents {
   private static final ResourceLocation KEY=new ResourceLocation(Umbra.MOD_ID,"shadow_data");
+  private static final int TICKS_PER_CORRUPTION_STAGE=6000;
   private ForgeEvents(){}
   @SubscribeEvent public static void attachCapabilities(AttachCapabilitiesEvent<Entity> e){
    if(e.getObject() instanceof Player){ShadowDataProvider p=new ShadowDataProvider();e.addCapability(KEY,p);e.addListener(p::invalidate);}
@@ -53,16 +54,32 @@ public final class ShadowCapabilityEvents {
   @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent e){
    if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer player))return;
    player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
-    if(!data.hasChosenHeritage() || data.getHeritage()==Heritage.NONE || data.hasAwakened())return;
-    int timer=data.getAwakeningTimer()+1; data.setAwakeningTimer(timer);
-    if(data.getAwakeningDelay()>0 && timer>=data.getAwakeningDelay())awaken(player,data);
+    if(!data.hasChosenHeritage() || data.getHeritage()==Heritage.NONE)return;
+    if(!data.hasAwakened()){
+     int timer=data.getAwakeningTimer()+1; data.setAwakeningTimer(timer);
+     if(data.getAwakeningDelay()>0 && timer>=data.getAwakeningDelay())awaken(player,data);
+     return;
+    }
+    if(data.getAwakeningStage()<4){
+     int corruptionTimer=data.getCorruptionTimer()+1;
+     data.setCorruptionTimer(corruptionTimer);
+     if(corruptionTimer>=TICKS_PER_CORRUPTION_STAGE){
+      data.setCorruptionTimer(0);
+      data.setAwakeningStage(data.getAwakeningStage()+1);
+      ServerLevel level=player.serverLevel();
+      level.sendParticles(ParticleTypes.SOUL,player.getX(),player.getY()+0.9D,player.getZ(),12,0.35D,0.55D,0.35D,0.01D);
+      level.playSound(null,player.blockPosition(),SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,0.55F,0.75F);
+      player.sendSystemMessage(Component.translatable("message.umbra.corruption.stage",data.getAwakeningStage()));
+      sync(player,data);
+     }
+    }
    });
   }
   public static void sync(ServerPlayer player,ShadowData data){
    UmbraNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->player),new SyncShadowDataS2C(player.getId(),data));
   }
   private static void awaken(ServerPlayer player,ShadowData data){
-   data.setAwakened(true); data.setAwakeningStage(1); data.setEnergy(20F);
+   data.setAwakened(true); data.setAwakeningStage(1); data.setCorruptionTimer(0); data.setEnergy(20F);
    ServerLevel level=player.serverLevel();
    level.sendParticles(ParticleTypes.SOUL,player.getX(),player.getY()+1.0D,player.getZ(),36,0.55D,0.8D,0.55D,0.025D);
    level.sendParticles(ParticleTypes.LARGE_SMOKE,player.getX(),player.getY()+1.0D,player.getZ(),22,0.45D,0.65D,0.45D,0.015D);

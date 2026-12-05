@@ -13,8 +13,9 @@ public final class UmbraClientEvents {
 
     @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
-        for (PlayerRenderer renderer : event.getSkins().values()) {
-            renderer.addLayer(new ShadowVisualLayer(renderer));
+        for (String skinName : event.getSkins()) {
+            PlayerRenderer renderer = event.getSkin(skinName);
+            if (renderer != null) renderer.addLayer(new ShadowVisualLayer(renderer));
         }
     }
 }
