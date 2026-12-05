@@ -2,31 +2,36 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
-## Milestone 0.3.0 — first awakening foundation
+## Milestone 0.4.0 — synchronized shadow state foundation
 
-Added the first server-side awakening event for players who actively chose a heritage:
-- The awakening begins after a randomized in-game delay of 2–8 minutes after choosing.
-- Players who decline the heritage never enter this system.
-- The event is saved in player capability data and happens only once.
-- A brief darkness/slowdown effect, soul particles, an eerie sound, and heritage-specific first voice lines mark the event.
-- The awakening stage and initial shadow energy are stored server-side.
+- Shadow heritage, awakening state, stage, energy, and trust are synchronized from server to client.
+- The joining player receives their own current state.
+- Players tracking another player receive that player's state, supporting future shared rendering of transformations.
+- Heritage selection immediately synchronizes the selected state.
+- The first awakening synchronizes its resulting stage and energy.
+- The server remains authoritative; clients only mirror the received state.
 
-This is the narrative/mechanical first-awakening foundation. Actual visible body transformation, animated shadow coverage, voice audio, and later stages are not implemented yet. Build and in-game multiplayer testing are still required.
+This milestone adds the data path required for multiplayer visuals. It does not yet render shadow eyes, hands, body coverage, or animations. Those are separate upcoming tasks. Build and in-game multiplayer testing are still required.
+
+## Previous milestone — first awakening foundation
+
+Players who actively choose a heritage experience a randomized first-awakening event after 2–8 in-game minutes. Players who decline remain outside the system. The event is saved in player capability data and happens only once, with soul particles, an eerie sound, brief effects, and heritage-specific first voice lines.
 
 ## Design rules
+
 - Heritage is opt-in; a player who declines remains a normal player.
 - The server is authoritative for progression and future abilities.
 - Each player has independent progression data.
 - Compatibility and multiplayer correctness take priority over shortcuts.
+- Features are not marked complete until they build and are tested in-game.
 
 ## Build
-Requires JDK 17 and Gradle 8.8. Run gradle build; the jar is generated in build/libs.
+
+Requires JDK 17 and Gradle 8.8. Run `gradle build`; the jar is generated in `build/libs`.
 
 ## Next milestones
-1. Test the first-awakening flow on client and dedicated server.
-2. Add synchronized visual corruption stages and the Shadow voice system.
-3. Add heritage-specific skill trees and shared shadow-clone combat techniques.
-4. Implement transformations, living armor, between-space recovery, and the Shadow Realm.
-5. Add story content and broad modpack compatibility tests.
 
-Features are not marked complete until they build and are tested in-game.
+1. Add the first actual shadow visuals: eyes and hands, then gradual body coverage.
+2. Add heritage-specific skill trees and shared shadow-clone combat techniques.
+3. Implement transformations, living armor, between-space recovery, and the Shadow Realm.
+4. Add story content and broad modpack compatibility tests.

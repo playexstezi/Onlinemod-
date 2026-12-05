@@ -44,6 +44,12 @@ public final class ShadowCapabilityEvents {
     sync(player,data);
    });
   }
+  @SubscribeEvent public static void startTracking(PlayerEvent.StartTracking e){
+   if(e.getEntity() instanceof ServerPlayer watcher && e.getTarget() instanceof ServerPlayer target){
+    target.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->
+     UmbraNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->watcher),new SyncShadowDataS2C(target.getId(),data)));
+   }
+  }
   @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent e){
    if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer player))return;
    player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
