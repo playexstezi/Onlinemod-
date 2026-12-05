@@ -16,8 +16,13 @@ import ru.playexstezi.umbra.heritage.Heritage;
 public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation MARKS = new ResourceLocation(Umbra.MOD_ID, "textures/entity/shadow_marks.png");
     private static final ResourceLocation COVERAGE = new ResourceLocation(Umbra.MOD_ID, "textures/entity/shadow_coverage.png");
+    private final ShadowFormModel shadowForm;
 
-    public ShadowVisualLayer(PlayerRenderer renderer) { super(renderer); }
+    public ShadowVisualLayer(PlayerRenderer renderer) {
+        super(renderer);
+        this.shadowForm = new ShadowFormModel(net.minecraft.client.Minecraft.getInstance()
+                .getEntityModels().bakeLayer(ShadowFormModel.LAYER));
+    }
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffers, int packedLight,
@@ -28,28 +33,14 @@ public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, P
             if (!data.hasAwakened() || stage < 1) return;
             float[] tint = tintFor(data.getHeritage());
             PlayerModel<AbstractClientPlayer> model = getParentModel();
-            var marks = buffers.getBuffer(RenderType.entityTranslucent(MARKS));
-            var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
 
             if (data.isShadowFormActive()) {
-                // The controlled form covers every visible part of the player model, including its outer layers.
-                renderPart(model.head, poseStack, coverage, packedLight, tint);
-                renderPart(model.hat, poseStack, coverage, packedLight, tint);
-                renderPart(model.body, poseStack, coverage, packedLight, tint);
-                renderPart(model.jacket, poseStack, coverage, packedLight, tint);
-                renderPart(model.leftArm, poseStack, coverage, packedLight, tint);
-                renderPart(model.rightArm, poseStack, coverage, packedLight, tint);
-                renderPart(model.leftSleeve, poseStack, coverage, packedLight, tint);
-                renderPart(model.rightSleeve, poseStack, coverage, packedLight, tint);
-                renderPart(model.leftLeg, poseStack, coverage, packedLight, tint);
-                renderPart(model.rightLeg, poseStack, coverage, packedLight, tint);
-                renderPart(model.leftPants, poseStack, coverage, packedLight, tint);
-                renderPart(model.rightPants, poseStack, coverage, packedLight, tint);
-                renderPart(model.head, poseStack, marks, packedLight, tint);
+                shadowForm.render(model, poseStack, buffers, packedLight, tint[0], tint[1], tint[2]);
                 return;
             }
 
-            // Stage 1: glowing eyes and the first cracks around the hands.
+            var marks = buffers.getBuffer(RenderType.entityTranslucent(MARKS));
+            var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
             renderPart(model.head, poseStack, marks, packedLight, tint);
             renderPart(model.leftArm, poseStack, marks, packedLight, tint);
             renderPart(model.rightArm, poseStack, marks, packedLight, tint);

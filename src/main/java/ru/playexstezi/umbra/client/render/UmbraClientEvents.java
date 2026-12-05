@@ -12,6 +12,11 @@ public final class UmbraClientEvents {
     private UmbraClientEvents() {}
 
     @SubscribeEvent
+    public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ShadowFormModel.LAYER, ShadowFormModel::createLayer);
+    }
+
+    @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (String skinName : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skinName);
