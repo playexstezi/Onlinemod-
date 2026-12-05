@@ -26,6 +26,7 @@ import ru.playexstezi.umbra.heritage.Heritage;
 public final class LivingArmorVisualLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(Umbra.MOD_ID, "living_armor"), "main");
     private static final ResourceLocation CRACKS = new ResourceLocation(Umbra.MOD_ID, "textures/entity/armor_cracks.png");
+    private static final ResourceLocation SHELL = new ResourceLocation(Umbra.MOD_ID, "textures/entity/armor_shell.png");
     private final ModelPart helmet, body, rightArm, leftArm, rightLeg, leftLeg, rightBoot, leftBoot;
 
     public LivingArmorVisualLayer(PlayerRenderer renderer) {
@@ -60,15 +61,15 @@ public final class LivingArmorVisualLayer extends RenderLayer<AbstractClientPlay
         if(!hasH&&!hasC&&!hasL&&!hasB)return;
         Heritage heritage=readHeritage(hasH?h:hasC?c:hasL?l:b);
         ResourceLocation pattern=new ResourceLocation(Umbra.MOD_ID,"textures/entity/armor_"+heritage.serializedName()+".png");
-        VertexConsumer glow=buffers.getBuffer(RenderType.eyes(pattern));
+        VertexConsumer shell=buffers.getBuffer(RenderType.entityCutoutNoCull(SHELL));\n        VertexConsumer glow=buffers.getBuffer(RenderType.eyes(pattern));
         helmet.copyFrom(base.head); body.copyFrom(base.body);
         rightArm.copyFrom(base.rightArm); leftArm.copyFrom(base.leftArm);
         rightLeg.copyFrom(base.rightLeg); leftLeg.copyFrom(base.leftLeg);
         rightBoot.copyFrom(base.rightLeg); leftBoot.copyFrom(base.leftLeg);
-        if(hasH)helmet.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);
-        if(hasC){body.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);rightArm.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftArm.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
-        if(hasL){rightLeg.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftLeg.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
-        if(hasB){rightBoot.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftBoot.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
+        if(hasH)helmet.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);\n        if(hasH)helmet.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);
+        if(hasC){body.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);rightArm.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);leftArm.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);body.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);rightArm.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftArm.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
+        if(hasL){rightLeg.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);leftLeg.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);rightLeg.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftLeg.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
+        if(hasB){rightBoot.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);leftBoot.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);rightBoot.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftBoot.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
         int hits=Math.max(Math.max(readHits(h),readHits(c)),Math.max(readHits(l),readHits(b)));
         if(hits>0){
             VertexConsumer damage=buffers.getBuffer(RenderType.eyes(CRACKS));
