@@ -2,15 +2,19 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
-## Milestone 0.12.0 — Living Shadow Armor foundation
+## Milestone 0.13.0 — Living Armor visual pass
 
-- Added four dedicated equipment items: helmet, chestplate, leggings, and boots. They occupy actual vanilla armor slots.
-- Press H after reaching awakening stage 4 to begin formation. The armor takes five stages, with one additional equipment piece forming every 30 seconds; stage five completes the set.
-- Activation requires all armor slots to be empty. Existing equipment is never overwritten or deleted.
-- Formation is server-authoritative and its progress is saved with player capability data.
-- The armor costs 10 shadow energy. At stage five, each valid incoming damage event is absorbed as one hit. Exactly seven hits are absorbed; the seventh breaks the armor and starts a five-minute recovery period.
-- Removing one of the formed pieces manually ends the protection state, preventing an incomplete set from granting protection.
-- This is the first functional foundation. Heritage-specific armor appearance, detailed formation animation, and multiplayer visual polish remain to be implemented and tested.
+- Added a dedicated player render layer for the living armor, following the player's animated head, torso, arms, and legs.
+- The armor uses a dark graphite shell with a distinct emissive pattern for Absorption, Movement, Creation, Distortion, and the hidden Null heritage.
+- Armor pieces appear in sequence as the five-stage formation progresses. Each stage keeps its equipment in the real vanilla armor slots.
+- Every absorbed hit updates the armor pieces with synchronized hit data. Red fracture lines become more visible as the armor approaches its seventh and final hit.
+- The seventh hit breaks the complete set and begins the five-minute recovery period.
+- Existing equipment is never overwritten: all four armor slots must be empty before activation.
+- Formation and hit tracking remain server-authoritative; equipped item data carries the visual heritage and damage state to observing clients.
+
+## Living Armor controls
+
+Press **H** after reaching awakening stage 4. Formation costs 10 shadow energy. One armor piece appears every 30 seconds; the final stage completes the set. The completed armor absorbs seven valid incoming damage events.
 
 ## Previous milestones
 
