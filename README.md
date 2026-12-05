@@ -2,17 +2,20 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
-## Milestone 0.8.0 — dedicated Shadow Form model
+## Milestone 0.9.0 — heritage signatures
 
-- Added a separate shadow-form geometry rendered as a slightly expanded silhouette around the player's animated model.
-- The model follows head, torso, arm, and leg rotations, preserving walking and looking animations.
-- Added heritage-tinted, full-bright eyes.
-- The form is shown only while the server-synchronized Shadow Form state is active.
-- Classic and slim player skins share the same shadow silhouette geometry.
-- The normal player skin remains the source of animation and movement; this is a custom overlay model, not yet a replacement entity renderer.
-- The current model is intentionally minimal. Heritage-specific patterns, transformation animation, and unique ability effects are still planned.
+- Added distinct luminous chest sigils to the controlled Shadow Form.
+- Absorption uses branching fracture-like lines.
+- Movement uses parallel streaks.
+- Creation uses a connected geometric seal.
+- Distortion uses broken, offset shards.
+- Sigils inherit each heritage's established color and follow the animated torso.
+- Replaced placeholder model maps with a proper opaque white atlas so model tinting is deterministic.
+- The hidden Null heritage remains visually unrevealed; its dedicated form and story are intentionally not exposed yet.
 
-The GitHub Actions build is the compile check. Actual visual checks with different skins, modpacks, and dedicated-server multiplayer are still required before calling the feature fully verified.
+The custom shadow shell follows the player's animated head, torso, arms, and legs. It is an overlay model, not yet a replacement entity renderer. Transformation animation, heritage-specific full-body patterns, and ability effects are still planned.
+
+GitHub Actions is used as the compile check. Actual visual checks with different skins, modpacks, and dedicated-server multiplayer are still required before calling the feature fully verified.
 
 ## Progression
 
