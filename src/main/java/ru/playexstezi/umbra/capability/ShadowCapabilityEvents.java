@@ -103,16 +103,16 @@ public final class ShadowCapabilityEvents {
    if(d.getLivingArmorStage()>=5){if(!armorPiecesIntact(p))breakLivingArmor(p,d);return;}
    int timer=d.getLivingArmorTimer()+1;d.setLivingArmorTimer(timer);if(timer<ARMOR_STAGE_TICKS)return;
    d.setLivingArmorTimer(0);int stage=d.getLivingArmorStage()+1;d.setLivingArmorStage(stage);
-   if(stage==1)p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(UmbraItems.SHADOW_HELMET.get()));
-   if(stage==2)p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(UmbraItems.SHADOW_CHESTPLATE.get()));
-   if(stage==3)p.setItemSlot(EquipmentSlot.LEGS,new ItemStack(UmbraItems.SHADOW_LEGGINGS.get()));
-   if(stage==4)p.setItemSlot(EquipmentSlot.FEET,new ItemStack(UmbraItems.SHADOW_BOOTS.get()));
+   if(stage==1)p.setItemSlot(EquipmentSlot.HEAD,armorStack(UmbraItems.SHADOW_HELMET.get(),d.getHeritage()));
+   if(stage==2)p.setItemSlot(EquipmentSlot.CHEST,armorStack(UmbraItems.SHADOW_CHESTPLATE.get(),d.getHeritage()));
+   if(stage==3)p.setItemSlot(EquipmentSlot.LEGS,armorStack(UmbraItems.SHADOW_LEGGINGS.get(),d.getHeritage()));
+   if(stage==4)p.setItemSlot(EquipmentSlot.FEET,armorStack(UmbraItems.SHADOW_BOOTS.get(),d.getHeritage()));
    p.serverLevel().sendParticles(ParticleTypes.SOUL,p.getX(),p.getY()+1.0D,p.getZ(),10,0.3D,0.5D,0.3D,0.01D);
    p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,0.6F,0.8F+stage*0.08F);
    p.sendSystemMessage(Component.translatable("message.umbra.armor.stage",stage));
    if(stage==5)p.sendSystemMessage(Component.translatable("message.umbra.armor.complete"));
   }
-  private static boolean armorPiecesIntact(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.HEAD).is(UmbraItems.SHADOW_HELMET.get())&&p.getItemBySlot(EquipmentSlot.CHEST).is(UmbraItems.SHADOW_CHESTPLATE.get())&&p.getItemBySlot(EquipmentSlot.LEGS).is(UmbraItems.SHADOW_LEGGINGS.get())&&p.getItemBySlot(EquipmentSlot.FEET).is(UmbraItems.SHADOW_BOOTS.get());}
+  private static ItemStack armorStack(net.minecraft.world.item.Item item,Heritage heritage){\n   ItemStack stack=new ItemStack(item);stack.getOrCreateTag().putString("UmbraHeritage",heritage.serializedName());stack.getOrCreateTag().putInt("UmbraArmorHits",0);return stack;\n  }\n  private static boolean armorPiecesIntact(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.HEAD).is(UmbraItems.SHADOW_HELMET.get())&&p.getItemBySlot(EquipmentSlot.CHEST).is(UmbraItems.SHADOW_CHESTPLATE.get())&&p.getItemBySlot(EquipmentSlot.LEGS).is(UmbraItems.SHADOW_LEGGINGS.get())&&p.getItemBySlot(EquipmentSlot.FEET).is(UmbraItems.SHADOW_BOOTS.get());}
   private static void removeLivingArmorPieces(ServerPlayer p){
    if(p.getItemBySlot(EquipmentSlot.HEAD).is(UmbraItems.SHADOW_HELMET.get()))p.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
    if(p.getItemBySlot(EquipmentSlot.CHEST).is(UmbraItems.SHADOW_CHESTPLATE.get()))p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
@@ -129,7 +129,7 @@ public final class ShadowCapabilityEvents {
    if(!(event.getEntity() instanceof ServerPlayer p)||event.getAmount()<=0F)return;
    p.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(d->{
     if(!d.isLivingArmorActive()||d.getLivingArmorStage()<5||!armorPiecesIntact(p))return;
-    event.setCanceled(true);int hits=d.getLivingArmorHits()+1;d.setLivingArmorHits(hits);
+    event.setCanceled(true);int hits=d.getLivingArmorHits()+1;d.setLivingArmorHits(hits);\n    for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}){ItemStack piece=p.getItemBySlot(slot);if(!piece.isEmpty())piece.getOrCreateTag().putInt("UmbraArmorHits",hits);}\n    p.inventoryMenu.broadcastChanges();
     p.sendSystemMessage(Component.translatable("message.umbra.armor.hit",hits,7));
     if(hits>=7)breakLivingArmor(p,d);
    });

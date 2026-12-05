@@ -14,13 +14,17 @@ public final class UmbraClientEvents {
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ShadowFormModel.LAYER, ShadowFormModel::createLayer);
+        event.registerLayerDefinition(LivingArmorVisualLayer.LAYER, LivingArmorVisualLayer::createLayer);
     }
 
     @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (String skinName : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skinName);
-            if (renderer != null) renderer.addLayer(new ShadowVisualLayer(renderer));
+            if (renderer != null) {
+                renderer.addLayer(new ShadowVisualLayer(renderer));
+                renderer.addLayer(new LivingArmorVisualLayer(renderer));
+            }
         }
     }
 }
