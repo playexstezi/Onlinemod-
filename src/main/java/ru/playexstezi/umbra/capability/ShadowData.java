@@ -11,5 +11,6 @@ public interface ShadowData {
  float getEnergy(); void setEnergy(float value);
  float getTrust(); void setTrust(float value);
  boolean hasAwakened(); void setAwakened(boolean value);
+ boolean isShadowFormActive(); void setShadowFormActive(boolean value);
  void copyFrom(ShadowData other); CompoundTag save(); void load(CompoundTag tag);
 }

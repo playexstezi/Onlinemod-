@@ -29,29 +29,47 @@ public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, P
             float[] tint = tintFor(data.getHeritage());
             PlayerModel<AbstractClientPlayer> model = getParentModel();
             var marks = buffers.getBuffer(RenderType.entityTranslucent(MARKS));
+            var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
+
+            if (data.isShadowFormActive()) {
+                // The controlled form covers every visible part of the player model, including its outer layers.
+                renderPart(model.head, poseStack, coverage, packedLight, tint);
+                renderPart(model.hat, poseStack, coverage, packedLight, tint);
+                renderPart(model.body, poseStack, coverage, packedLight, tint);
+                renderPart(model.jacket, poseStack, coverage, packedLight, tint);
+                renderPart(model.leftArm, poseStack, coverage, packedLight, tint);
+                renderPart(model.rightArm, poseStack, coverage, packedLight, tint);
+                renderPart(model.leftSleeve, poseStack, coverage, packedLight, tint);
+                renderPart(model.rightSleeve, poseStack, coverage, packedLight, tint);
+                renderPart(model.leftLeg, poseStack, coverage, packedLight, tint);
+                renderPart(model.rightLeg, poseStack, coverage, packedLight, tint);
+                renderPart(model.leftPants, poseStack, coverage, packedLight, tint);
+                renderPart(model.rightPants, poseStack, coverage, packedLight, tint);
+                renderPart(model.head, poseStack, marks, packedLight, tint);
+                return;
+            }
 
             // Stage 1: glowing eyes and the first cracks around the hands.
-            model.head.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-            model.leftArm.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-            model.rightArm.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-
+            renderPart(model.head, poseStack, marks, packedLight, tint);
+            renderPart(model.leftArm, poseStack, marks, packedLight, tint);
+            renderPart(model.rightArm, poseStack, marks, packedLight, tint);
             if (stage >= 2) {
-                var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
-                model.leftArm.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-                model.rightArm.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+                renderPart(model.leftArm, poseStack, coverage, packedLight, tint);
+                renderPart(model.rightArm, poseStack, coverage, packedLight, tint);
             }
-            if (stage >= 3) {
-                var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
-                model.body.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-            }
+            if (stage >= 3) renderPart(model.body, poseStack, coverage, packedLight, tint);
             if (stage >= 4) {
-                var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
-                model.head.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-                model.leftLeg.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-                model.rightLeg.render(poseStack, coverage, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
-                model.head.render(poseStack, marks, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
+                renderPart(model.head, poseStack, coverage, packedLight, tint);
+                renderPart(model.leftLeg, poseStack, coverage, packedLight, tint);
+                renderPart(model.rightLeg, poseStack, coverage, packedLight, tint);
+                renderPart(model.head, poseStack, marks, packedLight, tint);
             }
         });
+    }
+
+    private static void renderPart(net.minecraft.client.model.geom.ModelPart part, PoseStack poseStack,
+                                   com.mojang.blaze3d.vertex.VertexConsumer consumer, int packedLight, float[] tint) {
+        part.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, tint[0], tint[1], tint[2], 1.0F);
     }
 
     private static float[] tintFor(Heritage heritage) {

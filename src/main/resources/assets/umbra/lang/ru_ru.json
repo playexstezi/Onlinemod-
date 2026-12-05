@@ -21,5 +21,7 @@
   "message.umbra.awakening.voice.creation": "§8Голос: «Из твоей тени может родиться нечто большее».",
   "message.umbra.awakening.voice.distortion": "§8Голос: «Не верь тому, что видишь. Даже собственным глазам».",
   "message.umbra.awakening.after": "§5«Не бойся. Я всегда была здесь…»",
-  "message.umbra.corruption.stage": "§5Тень покрывает тебя глубже. Стадия %s."
+  "message.umbra.corruption.stage": "§5Тень покрывает тебя глубже. Стадия %s.",
+  "key.umbra.toggle_shadow": "Переключить теневую форму",
+  "key.categories.umbra": "UMBRA"
 }

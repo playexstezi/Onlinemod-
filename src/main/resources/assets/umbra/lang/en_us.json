@@ -21,5 +21,7 @@
   "message.umbra.awakening.voice.creation": "§8Voice: “Something greater can be born from your shadow.”",
   "message.umbra.awakening.voice.distortion": "§8Voice: “Do not trust what you see. Not even your own eyes.”",
   "message.umbra.awakening.after": "§5“Do not be afraid. I have always been here…”",
-  "message.umbra.corruption.stage": "§5The shadow spreads deeper. Stage %s."
+  "message.umbra.corruption.stage": "§5The shadow spreads deeper. Stage %s.",
+  "key.umbra.toggle_shadow": "Toggle Shadow Form",
+  "key.categories.umbra": "UMBRA"
 }

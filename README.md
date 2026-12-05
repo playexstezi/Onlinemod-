@@ -2,27 +2,28 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
-## Milestone 0.6.0 — gradual shadow coverage
+## Milestone 0.7.0 — first controllable Shadow Form
 
-- Fixed player renderer registration for both default and slim player models using the Forge 1.20.1 AddLayers API.
-- Added a four-stage visual progression after the first awakening.
-- Stage 1 shows heritage-tinted eyes and fine marks on the hands.
-- Stage 2 adds translucent shadow coverage to both arms.
-- Stage 3 extends the coverage to the torso.
-- Stage 4 extends it to the head and legs, completing the first full-body shadow appearance.
-- Stage progression is stored in player capability data and synchronized to tracking players.
-- Each later stage currently advances after five in-game minutes. This is a temporary progression foundation; training-based unlock conditions and transformation control are planned separately.
-- Added a separate translucent coverage texture; no external rendering library was introduced.
+- Added a server-authoritative transformation toggle on the G key.
+- The transformation becomes available only after the player reaches awakening stage 4.
+- The active form applies the heritage-tinted shadow layer to the complete player model, including headwear, jacket, sleeves, and trousers.
+- The selected heritage determines the visual tint; the synchronized form state is visible to other players and is saved with player data.
+- The player can return to the normal appearance by pressing G again.
+- Players below stage 4 cannot activate the form by sending a modified client packet; the server validates the requirement.
 
-This is not yet the freely controlled full Shadow form. Custom animated transformation, heritage-specific full models, and living armor remain unimplemented. Visual appearance must still be checked in-game with both classic and slim skins and on a dedicated server.
+This is the first functional visual transformation using the vanilla player model. It is not yet a separate custom Null-like model, does not include transformation animation, and does not add combat abilities or the living armor. Those remain separate milestones. In-game verification on classic/slim skins and dedicated-server multiplayer is still required.
+
+## Gradual awakening
+
+After the first awakening, shadow coverage expands through four stages. Each later stage currently advances after five in-game minutes. This is a temporary progression foundation; training-based unlock conditions and transformation control can be expanded separately.
 
 ## Multiplayer and data foundation
 
-The server owns heritage, awakening state, stage, energy, trust, and progression timers. Clients receive a mirror of that state on login and when they begin tracking another player.
+The server owns heritage, awakening state, stage, energy, trust, progression timers, and Shadow Form activation. Clients receive state on login and when they begin tracking another player.
 
 ## First awakening
 
-Players who actively choose a heritage experience a randomized first-awakening event after 2–8 in-game minutes. Players who decline remain outside the system. The event is saved and happens only once, with soul particles, an eerie sound, brief effects, and heritage-specific first voice lines.
+Players who actively choose a heritage experience a randomized first-awakening event after 2–8 in-game minutes. Players who decline remain outside the system.
 
 ## Design rules
 
