@@ -13,6 +13,15 @@ Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
 This milestone adds the data path required for multiplayer visuals. It does not yet render shadow eyes, hands, body coverage, or animations. Those are separate upcoming tasks. Build and in-game multiplayer testing are still required.
 
+## Milestone 0.5.0 — first visible shadow manifestation
+
+- Added a client-side player render layer without replacing the vanilla player model or skin.
+- The first awakening now displays heritage-tinted glowing eyes and subtle shadow marks on both hands.
+- The layer reads the synchronized player capability, so the same visual state can be rendered for other players in multiplayer.
+- No third-party rendering library or additional runtime dependency was introduced.
+
+This is the first visual stage only. Full arm coverage, body corruption stages, transformation animations, and custom shadow models are not implemented yet. In-game visual verification, including slim skins and dedicated-server multiplayer, is still required.
+
 ## Previous milestone — first awakening foundation
 
 Players who actively choose a heritage experience a randomized first-awakening event after 2–8 in-game minutes. Players who decline remain outside the system. The event is saved in player capability data and happens only once, with soul particles, an eerie sound, brief effects, and heritage-specific first voice lines.
