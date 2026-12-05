@@ -21,6 +21,7 @@ import ru.playexstezi.umbra.Umbra;
 import ru.playexstezi.umbra.heritage.Heritage;
 import ru.playexstezi.umbra.network.UmbraNetwork;
 import ru.playexstezi.umbra.network.packet.OpenHeritageScreenS2C;
+import ru.playexstezi.umbra.network.packet.SyncShadowDataS2C;
 @Mod.EventBusSubscriber(modid=Umbra.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class ShadowCapabilityEvents {
  private ShadowCapabilityEvents(){}
@@ -40,6 +41,7 @@ public final class ShadowCapabilityEvents {
   @SubscribeEvent public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent e){
    if(e.getEntity() instanceof ServerPlayer player) player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
     if(!data.hasChosenHeritage())UmbraNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new OpenHeritageScreenS2C());
+    sync(player,data);
    });
   }
   @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent e){
@@ -49,6 +51,9 @@ public final class ShadowCapabilityEvents {
     int timer=data.getAwakeningTimer()+1; data.setAwakeningTimer(timer);
     if(data.getAwakeningDelay()>0 && timer>=data.getAwakeningDelay())awaken(player,data);
    });
+  }
+  public static void sync(ServerPlayer player,ShadowData data){
+   UmbraNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(()->player),new SyncShadowDataS2C(player.getId(),data));
   }
   private static void awaken(ServerPlayer player,ShadowData data){
    data.setAwakened(true); data.setAwakeningStage(1); data.setEnergy(20F);
@@ -61,6 +66,7 @@ public final class ShadowCapabilityEvents {
    player.sendSystemMessage(Component.translatable("message.umbra.awakening.title"));
    player.sendSystemMessage(Component.translatable("message.umbra.awakening.voice."+data.getHeritage().serializedName()));
    player.sendSystemMessage(Component.translatable("message.umbra.awakening.after"));
+   sync(player,data);
    Umbra.LOGGER.info("Player {} experienced their first UMBRA awakening ({})",player.getGameProfile().getName(),data.getHeritage().serializedName());
   }
  }

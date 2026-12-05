@@ -3,6 +3,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import ru.playexstezi.umbra.capability.ShadowDataProvider;
+import ru.playexstezi.umbra.capability.ShadowCapabilityEvents;
 import ru.playexstezi.umbra.heritage.Heritage;
 import java.util.function.Supplier;
 public class ChooseHeritageC2S {
@@ -19,6 +20,7 @@ public class ChooseHeritageC2S {
     d.setHeritage(selected); d.setHeritageChosen(true);
     if(selected!=Heritage.NONE){d.setAwakeningTimer(0);d.setAwakeningDelay(2400+p.getRandom().nextInt(7200));}
     else d.setAwakeningDelay(0);
+    ShadowCapabilityEvents.ForgeEvents.sync(p,d);
    });
   }); n.setPacketHandled(true);
  }
