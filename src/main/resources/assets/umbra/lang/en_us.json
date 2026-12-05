@@ -23,5 +23,20 @@
   "message.umbra.awakening.after": "§5“Do not be afraid. I have always been here…”",
   "message.umbra.corruption.stage": "§5The shadow spreads deeper. Stage %s.",
   "key.umbra.toggle_shadow": "Toggle Shadow Form",
-  "key.categories.umbra": "UMBRA"
+  "key.categories.umbra": "UMBRA",
+  "key.umbra.toggle_living_armor": "Awaken Living Shadow Armor",
+  "item.umbra.living_shadow_helmet": "Living Shadow Helmet",
+  "item.umbra.living_shadow_chestplate": "Living Shadow Chestplate",
+  "item.umbra.living_shadow_leggings": "Living Shadow Leggings",
+  "item.umbra.living_shadow_boots": "Living Shadow Boots",
+  "message.umbra.armor.not_ready": "§8Your Shadow is not ready to form armor.",
+  "message.umbra.armor.recovering": "§8The living armor is recovering.",
+  "message.umbra.armor.no_energy": "§8Not enough shadow energy.",
+  "message.umbra.armor.clear_slots": "§8Clear all four armor slots first. Your equipment will never be destroyed.",
+  "message.umbra.armor.awakened": "§5The Shadow begins forming its living armor.",
+  "message.umbra.armor.stage": "§5Living armor formed stage %s of 5.",
+  "message.umbra.armor.complete": "§5The living armor is fully awakened. It can absorb seven hits.",
+  "message.umbra.armor.hit": "§dHit absorbed: %s/%s.",
+  "message.umbra.armor.broken": "§8The living armor has shattered and is recovering.",
+  "message.umbra.armor.dismissed": "§8The living armor has dispersed."
 }

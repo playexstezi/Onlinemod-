@@ -23,5 +23,20 @@
   "message.umbra.awakening.after": "§5«Не бойся. Я всегда была здесь…»",
   "message.umbra.corruption.stage": "§5Тень покрывает тебя глубже. Стадия %s.",
   "key.umbra.toggle_shadow": "Переключить теневую форму",
-  "key.categories.umbra": "UMBRA"
+  "key.categories.umbra": "UMBRA",
+  "key.umbra.toggle_living_armor": "Пробудить живую теневую броню",
+  "item.umbra.living_shadow_helmet": "Шлем живой Тени",
+  "item.umbra.living_shadow_chestplate": "Нагрудник живой Тени",
+  "item.umbra.living_shadow_leggings": "Поножи живой Тени",
+  "item.umbra.living_shadow_boots": "Сапоги живой Тени",
+  "message.umbra.armor.not_ready": "§8Тень ещё не готова к созданию брони.",
+  "message.umbra.armor.recovering": "§8Живая броня восстанавливается.",
+  "message.umbra.armor.no_energy": "§8Недостаточно теневой энергии.",
+  "message.umbra.armor.clear_slots": "§8Освободи все четыре слота брони. Тень не уничтожит твою экипировку.",
+  "message.umbra.armor.awakened": "§5Тень начинает формировать живую броню.",
+  "message.umbra.armor.stage": "§5Живая броня сформировала стадию %s из 5.",
+  "message.umbra.armor.complete": "§5Живая броня полностью пробудилась. Она выдержит семь попаданий.",
+  "message.umbra.armor.hit": "§dПоглощено попадание: %s/%s.",
+  "message.umbra.armor.broken": "§8Живая броня разрушена и начинает восстановление.",
+  "message.umbra.armor.dismissed": "§8Живая броня рассеялась."
 }

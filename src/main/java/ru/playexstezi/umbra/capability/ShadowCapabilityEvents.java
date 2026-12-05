@@ -10,6 +10,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import ru.playexstezi.umbra.item.UmbraItems;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
@@ -30,6 +34,8 @@ public final class ShadowCapabilityEvents {
  public static final class ForgeEvents {
   private static final ResourceLocation KEY=new ResourceLocation(Umbra.MOD_ID,"shadow_data");
   private static final int TICKS_PER_CORRUPTION_STAGE=6000;
+  private static final int ARMOR_STAGE_TICKS=600;
+  private static final int ARMOR_RECOVERY_TICKS=6000;
   private ForgeEvents(){}
   @SubscribeEvent public static void attachCapabilities(AttachCapabilitiesEvent<Entity> e){
    if(e.getObject() instanceof Player){ShadowDataProvider p=new ShadowDataProvider();e.addCapability(KEY,p);e.addListener(p::invalidate);}
@@ -54,6 +60,8 @@ public final class ShadowCapabilityEvents {
   @SubscribeEvent public static void playerTick(TickEvent.PlayerTickEvent e){
    if(e.phase!=TickEvent.Phase.END || !(e.player instanceof ServerPlayer player))return;
    player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
+    if(data.getLivingArmorCooldown()>0)data.setLivingArmorCooldown(data.getLivingArmorCooldown()-1);
+    if(data.isLivingArmorActive())tickLivingArmor(player,data);
     if(!data.hasChosenHeritage() || data.getHeritage()==Heritage.NONE)return;
     if(!data.hasAwakened()){
      int timer=data.getAwakeningTimer()+1; data.setAwakeningTimer(timer);
@@ -73,6 +81,57 @@ public final class ShadowCapabilityEvents {
       sync(player,data);
      }
     }
+   });
+  }
+
+  public static void toggleLivingArmor(ServerPlayer player){
+   player.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(data->{
+    if(data.isLivingArmorActive()){
+     removeLivingArmorPieces(player);data.setLivingArmorActive(false);data.setLivingArmorStage(0);data.setLivingArmorTimer(0);data.setLivingArmorHits(0);
+     player.sendSystemMessage(Component.translatable("message.umbra.armor.dismissed"));return;
+    }
+    if(!data.hasAwakened()||data.getAwakeningStage()<4){player.sendSystemMessage(Component.translatable("message.umbra.armor.not_ready"));return;}
+    if(data.getLivingArmorCooldown()>0){player.sendSystemMessage(Component.translatable("message.umbra.armor.recovering"));return;}
+    if(data.getEnergy()<10F){player.sendSystemMessage(Component.translatable("message.umbra.armor.no_energy"));return;}
+    if(!armorSlotsEmpty(player)){player.sendSystemMessage(Component.translatable("message.umbra.armor.clear_slots"));return;}
+    data.setEnergy(data.getEnergy()-10F);data.setLivingArmorActive(true);data.setLivingArmorStage(0);data.setLivingArmorTimer(0);data.setLivingArmorHits(0);
+    player.sendSystemMessage(Component.translatable("message.umbra.armor.awakened"));
+   });
+  }
+  private static boolean armorSlotsEmpty(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.HEAD).isEmpty()&&p.getItemBySlot(EquipmentSlot.CHEST).isEmpty()&&p.getItemBySlot(EquipmentSlot.LEGS).isEmpty()&&p.getItemBySlot(EquipmentSlot.FEET).isEmpty();}
+  private static void tickLivingArmor(ServerPlayer p,ShadowData d){
+   if(d.getLivingArmorStage()>=5){if(!armorPiecesIntact(p))breakLivingArmor(p,d);return;}
+   int timer=d.getLivingArmorTimer()+1;d.setLivingArmorTimer(timer);if(timer<ARMOR_STAGE_TICKS)return;
+   d.setLivingArmorTimer(0);int stage=d.getLivingArmorStage()+1;d.setLivingArmorStage(stage);
+   if(stage==1)p.setItemSlot(EquipmentSlot.HEAD,new ItemStack(UmbraItems.SHADOW_HELMET.get()));
+   if(stage==2)p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(UmbraItems.SHADOW_CHESTPLATE.get()));
+   if(stage==3)p.setItemSlot(EquipmentSlot.LEGS,new ItemStack(UmbraItems.SHADOW_LEGGINGS.get()));
+   if(stage==4)p.setItemSlot(EquipmentSlot.FEET,new ItemStack(UmbraItems.SHADOW_BOOTS.get()));
+   p.serverLevel().sendParticles(ParticleTypes.SOUL,p.getX(),p.getY()+1.0D,p.getZ(),10,0.3D,0.5D,0.3D,0.01D);
+   p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,0.6F,0.8F+stage*0.08F);
+   p.sendSystemMessage(Component.translatable("message.umbra.armor.stage",stage));
+   if(stage==5)p.sendSystemMessage(Component.translatable("message.umbra.armor.complete"));
+  }
+  private static boolean armorPiecesIntact(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.HEAD).is(UmbraItems.SHADOW_HELMET.get())&&p.getItemBySlot(EquipmentSlot.CHEST).is(UmbraItems.SHADOW_CHESTPLATE.get())&&p.getItemBySlot(EquipmentSlot.LEGS).is(UmbraItems.SHADOW_LEGGINGS.get())&&p.getItemBySlot(EquipmentSlot.FEET).is(UmbraItems.SHADOW_BOOTS.get());}
+  private static void removeLivingArmorPieces(ServerPlayer p){
+   if(p.getItemBySlot(EquipmentSlot.HEAD).is(UmbraItems.SHADOW_HELMET.get()))p.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
+   if(p.getItemBySlot(EquipmentSlot.CHEST).is(UmbraItems.SHADOW_CHESTPLATE.get()))p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+   if(p.getItemBySlot(EquipmentSlot.LEGS).is(UmbraItems.SHADOW_LEGGINGS.get()))p.setItemSlot(EquipmentSlot.LEGS,ItemStack.EMPTY);
+   if(p.getItemBySlot(EquipmentSlot.FEET).is(UmbraItems.SHADOW_BOOTS.get()))p.setItemSlot(EquipmentSlot.FEET,ItemStack.EMPTY);
+  }
+  private static void breakLivingArmor(ServerPlayer p,ShadowData d){
+   removeLivingArmorPieces(p);d.setLivingArmorActive(false);d.setLivingArmorStage(0);d.setLivingArmorTimer(0);d.setLivingArmorHits(0);d.setLivingArmorCooldown(ARMOR_RECOVERY_TICKS);
+   p.serverLevel().sendParticles(ParticleTypes.LARGE_SMOKE,p.getX(),p.getY()+1.0D,p.getZ(),28,0.5D,0.7D,0.5D,0.02D);
+   p.playNotifySound(SoundEvents.SHIELD_BREAK,SoundSource.PLAYERS,0.9F,0.7F);
+   p.sendSystemMessage(Component.translatable("message.umbra.armor.broken"));
+  }
+  @SubscribeEvent public static void livingHurt(LivingHurtEvent event){
+   if(!(event.getEntity() instanceof ServerPlayer p)||event.getAmount()<=0F)return;
+   p.getCapability(ShadowDataProvider.CAPABILITY).ifPresent(d->{
+    if(!d.isLivingArmorActive()||d.getLivingArmorStage()<5||!armorPiecesIntact(p))return;
+    event.setCanceled(true);int hits=d.getLivingArmorHits()+1;d.setLivingArmorHits(hits);
+    p.sendSystemMessage(Component.translatable("message.umbra.armor.hit",hits,7));
+    if(hits>=7)breakLivingArmor(p,d);
    });
   }
   public static void sync(ServerPlayer player,ShadowData data){
