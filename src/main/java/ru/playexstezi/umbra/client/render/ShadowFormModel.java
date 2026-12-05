@@ -93,7 +93,7 @@ public final class ShadowFormModel {
     }
 
     public void render(PlayerModel<AbstractClientPlayer> playerModel, PoseStack poseStack,
-                       MultiBufferSource buffers, int packedLight, float red, float green, float blue,
+                       MultiBufferSource buffers, int packedLight, float red, float green, float blue, float alpha,
                        Heritage heritage) {
         head.copyFrom(playerModel.head);
         body.copyFrom(playerModel.body);
@@ -111,13 +111,13 @@ public final class ShadowFormModel {
         VertexConsumer glow = buffers.getBuffer(RenderType.eyes(EYES));
         int overlay = OverlayTexture.NO_OVERLAY;
         float shade = 0.075F;
-        head.render(poseStack, shell, packedLight, overlay, shade, shade, shade, 1.0F);
-        body.render(poseStack, shell, packedLight, overlay, shade, shade, shade, 1.0F);
-        rightArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, 1.0F);
-        leftArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, 1.0F);
-        rightLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, 1.0F);
-        leftLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, 1.0F);
-        eyes.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, 1.0F);
+        head.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
+        body.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
+        rightArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
+        leftArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
+        rightLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
+        leftLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
+        eyes.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, alpha);
 
         ModelPart marks = switch (heritage) {
             case ABSORPTION -> absorptionMarks;
@@ -126,6 +126,6 @@ public final class ShadowFormModel {
             case DISTORTION -> distortionMarks;
             default -> null;
         };
-        if (marks != null) marks.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, 1.0F);
+        if (marks != null) marks.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, alpha);
     }
 }

@@ -9,6 +9,9 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 import ru.playexstezi.umbra.Umbra;
 import ru.playexstezi.umbra.capability.ShadowDataProvider;
 import ru.playexstezi.umbra.heritage.Heritage;
@@ -17,6 +20,37 @@ public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, P
     private static final ResourceLocation MARKS = new ResourceLocation(Umbra.MOD_ID, "textures/entity/shadow_marks.png");
     private static final ResourceLocation COVERAGE = new ResourceLocation(Umbra.MOD_ID, "textures/entity/shadow_coverage.png");
     private final ShadowFormModel shadowForm;
+    private static final Map<UUID, FormTransition> TRANSITIONS = new ConcurrentHashMap<>();
+    private static final double TRANSITION_TICKS = 18.0D;
+
+    private static final class FormTransition {
+        private boolean lastActive;
+        private double startTime;
+        private float from;
+        private float to;
+
+        private FormTransition(boolean active, double now) {
+            lastActive = active;
+            startTime = now;
+            from = to = active ? 1.0F : 0.0F;
+        }
+
+        private float valueAt(double now) {
+            double progress = Math.min(1.0D, Math.max(0.0D, (now - startTime) / TRANSITION_TICKS));
+            float eased = (float)(progress * progress * (3.0D - 2.0D * progress));
+            return from + (to - from) * eased;
+        }
+
+        private float update(boolean active, double now) {
+            if (active != lastActive) {
+                from = valueAt(now);
+                to = active ? 1.0F : 0.0F;
+                startTime = now;
+                lastActive = active;
+            }
+            return valueAt(now);
+        }
+    }
 
     public ShadowVisualLayer(PlayerRenderer renderer) {
         super(renderer);
@@ -34,10 +68,23 @@ public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, P
             float[] tint = tintFor(data.getHeritage());
             PlayerModel<AbstractClientPlayer> model = getParentModel();
 
-            if (data.isShadowFormActive()) {
-                shadowForm.render(model, poseStack, buffers, packedLight, tint[0], tint[1], tint[2], data.getHeritage());
-                return;
+            double now = player.level().getGameTime() + partialTicks;
+            UUID playerId = player.getUUID();
+            FormTransition transition = TRANSITIONS.computeIfAbsent(playerId,
+                    ignored -> new FormTransition(data.isShadowFormActive(), now));
+            float formAlpha = transition.update(data.isShadowFormActive(), now);
+
+            if (formAlpha > 0.005F) {
+                // A short eased fade makes the shell gather around the player and disperse on reversion.
+                float scale = 0.94F + 0.06F * formAlpha;
+                poseStack.pushPose();
+                poseStack.translate(0.0D, 0.8D, 0.0D);
+                poseStack.scale(scale, scale, scale);
+                poseStack.translate(0.0D, -0.8D, 0.0D);
+                shadowForm.render(model, poseStack, buffers, packedLight, tint[0], tint[1], tint[2], formAlpha, data.getHeritage());
+                poseStack.popPose();
             }
+            if (formAlpha > 0.005F || data.isShadowFormActive()) return;
 
             var marks = buffers.getBuffer(RenderType.entityTranslucent(MARKS));
             var coverage = buffers.getBuffer(RenderType.entityTranslucent(COVERAGE));
