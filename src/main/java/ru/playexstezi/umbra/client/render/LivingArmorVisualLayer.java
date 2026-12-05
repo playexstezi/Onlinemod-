@@ -61,12 +61,14 @@ public final class LivingArmorVisualLayer extends RenderLayer<AbstractClientPlay
         if(!hasH&&!hasC&&!hasL&&!hasB)return;
         Heritage heritage=readHeritage(hasH?h:hasC?c:hasL?l:b);
         ResourceLocation pattern=new ResourceLocation(Umbra.MOD_ID,"textures/entity/armor_"+heritage.serializedName()+".png");
-        VertexConsumer shell=buffers.getBuffer(RenderType.entityCutoutNoCull(SHELL));\n        VertexConsumer glow=buffers.getBuffer(RenderType.eyes(pattern));
+        VertexConsumer shell=buffers.getBuffer(RenderType.entityCutoutNoCull(SHELL));
+        VertexConsumer glow=buffers.getBuffer(RenderType.eyes(pattern));
         helmet.copyFrom(base.head); body.copyFrom(base.body);
         rightArm.copyFrom(base.rightArm); leftArm.copyFrom(base.leftArm);
         rightLeg.copyFrom(base.rightLeg); leftLeg.copyFrom(base.leftLeg);
         rightBoot.copyFrom(base.rightLeg); leftBoot.copyFrom(base.leftLeg);
-        if(hasH)helmet.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);\n        if(hasH)helmet.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);
+        if(hasH)helmet.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);
+        if(hasH)helmet.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);
         if(hasC){body.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);rightArm.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);leftArm.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);body.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);rightArm.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftArm.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
         if(hasL){rightLeg.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);leftLeg.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);rightLeg.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftLeg.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
         if(hasB){rightBoot.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);leftBoot.render(pose,shell,light,OverlayTexture.NO_OVERLAY,1,1,1,1);rightBoot.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);leftBoot.render(pose,glow,0xF000F0,OverlayTexture.NO_OVERLAY,1,1,1,1);}
