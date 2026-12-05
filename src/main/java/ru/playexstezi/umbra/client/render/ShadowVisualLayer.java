@@ -35,7 +35,7 @@ public final class ShadowVisualLayer extends RenderLayer<AbstractClientPlayer, P
             PlayerModel<AbstractClientPlayer> model = getParentModel();
 
             if (data.isShadowFormActive()) {
-                shadowForm.render(model, poseStack, buffers, packedLight, tint[0], tint[1], tint[2]);
+                shadowForm.render(model, poseStack, buffers, packedLight, tint[0], tint[1], tint[2], data.getHeritage());
                 return;
             }
 
