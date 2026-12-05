@@ -2,6 +2,13 @@
 
 Dark-fantasy shadow-heritage mod for Minecraft Java 1.20.1 / Forge 47.4.28.
 
+## Milestone 0.11.0 — staged emergence
+
+- Shadow Form now emerges in a visible sequence: head and eyes first, then torso and heritage sigil, arms, and finally legs.
+- Reversion follows the same sequence in reverse, so the shell disperses progressively instead of fading as one uniform layer.
+- Each body section uses eased opacity while continuing to follow the player's animated pose.
+- This remains a visual overlay; it does not change hitboxes, armor values, or gameplay protection.
+
 ## Milestone 0.9.0 — heritage signatures
 
 - Added distinct luminous chest sigils to the controlled Shadow Form.

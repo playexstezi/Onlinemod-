@@ -111,13 +111,18 @@ public final class ShadowFormModel {
         VertexConsumer glow = buffers.getBuffer(RenderType.eyes(EYES));
         int overlay = OverlayTexture.NO_OVERLAY;
         float shade = 0.075F;
-        head.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
-        body.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
-        rightArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
-        leftArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
-        rightLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
-        leftLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, alpha);
-        eyes.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, alpha);
+        // The shell gathers in a readable sequence: head, torso, arms, then legs.
+        float headAlpha = coverageAlpha(alpha, 0.00F);
+        float bodyAlpha = coverageAlpha(alpha, 0.22F);
+        float armAlpha = coverageAlpha(alpha, 0.43F);
+        float legAlpha = coverageAlpha(alpha, 0.64F);
+        head.render(poseStack, shell, packedLight, overlay, shade, shade, shade, headAlpha);
+        body.render(poseStack, shell, packedLight, overlay, shade, shade, shade, bodyAlpha);
+        rightArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, armAlpha);
+        leftArm.render(poseStack, shell, packedLight, overlay, shade, shade, shade, armAlpha);
+        rightLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, legAlpha);
+        leftLeg.render(poseStack, shell, packedLight, overlay, shade, shade, shade, legAlpha);
+        eyes.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, headAlpha);
 
         ModelPart marks = switch (heritage) {
             case ABSORPTION -> absorptionMarks;
@@ -126,6 +131,11 @@ public final class ShadowFormModel {
             case DISTORTION -> distortionMarks;
             default -> null;
         };
-        if (marks != null) marks.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, alpha);
+        if (marks != null) marks.render(poseStack, glow, 0xF000F0, overlay, red, green, blue, bodyAlpha);
+    }
+
+    private static float coverageAlpha(float progress, float delay) {
+        float local = Math.max(0.0F, Math.min(1.0F, (progress - delay) / (1.0F - delay)));
+        return local * local * (3.0F - 2.0F * local);
     }
 }
